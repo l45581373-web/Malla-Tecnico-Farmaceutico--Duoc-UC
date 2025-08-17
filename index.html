@@ -1,0 +1,142 @@
+index.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Malla Interactiva – Técnico en Química y Farmacia</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    header {
+      background: #111827;
+      padding: 1rem;
+      position: sticky;
+      top: 0;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .container { max-width: 1200px; margin: auto; padding: 1rem; }
+    .grid { display: grid; grid-template-columns: 250px 1fr; gap: 1rem; }
+    .panel { background: #1f2937; padding: 1rem; border-radius: 8px; }
+    .semester { margin-bottom: 1.5rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: .5rem; }
+    .card {
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: .5rem;
+    }
+    .card .title { font-weight: bold; }
+    .done { background: rgba(16,185,129,.15); }
+    .open { background: rgba(59,130,246,.15); }
+    .lock { background: rgba(239,68,68,.15); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Malla Interactiva – Técnico en Química y Farmacia</h1>
+    <p>Marca lo que ya aprobaste y ve qué ramos puedes tomar.</p>
+  </header>
+  <main class="container grid">
+    <aside class="panel">
+      <h2>Controles</h2>
+      <button onclick="reset()">Reiniciar progreso</button>
+    </aside>
+    <section id="malla"></section>
+  </main>
+
+  <script>
+    // Definición de la malla
+    const data = {
+      "1 semestre": [
+        "Química Analítica e instrumental",
+        "Aseguramiento y gestión farmacéutica",
+        "Bioseguridad",
+        "Legislación farmacéutica",
+        "Introducción anatomofisiología farmacéutica",
+        "Habilidades Numéricas",
+        "Habilidades básicas de comunicación",
+        "Proceso de portafolio"
+      ],
+      "2 semestre": [
+        "Análisis Microbiológico en la industria",
+        "Producción en la industria química, cosmética y farmacéutica",
+        "Farmacología",
+        "Almacenamiento y distribución farmacéutica",
+        "Habilidades del lenguaje matemático (prerreq: Habilidades numéricas)",
+        "Habilidades de comunicación afectiva (prerreq: Habilidades básicas de comunicación)",
+        "Fundamentos de antropología"
+      ],
+      "3 semestre": [
+        "Informática en la atención del paciente",
+        "Atención y venta al usuario",
+        "Técnicas de primeros auxilios",
+        "Práctica Clínica I (prerreq: semestres 1 y 2)",
+        "Inglés básico I",
+        "Ética para el trabajo (prerreq: Fundamentos de antropología)",
+        "Curso de formación cristiana"
+      ],
+      "4 semestre": [
+        "Elaboración de preparados magistrales y oficiales",
+        "Toxicología en producción de productos farmacéuticos",
+        "Práctica Clínica II (prerreq: semestres 1, 2 y 3)",
+        "Mentalidad emprendedora",
+        "Inglés básico II (prerreq: Inglés básico I)",
+        "Formación Complementaria"
+      ],
+      "5 semestre": [
+        "Portafolio de Título (prerreq: semestres 1, 2, 3 y 4)",
+        "Internado (prerreq: semestres 1, 2, 3 y 4)"
+      ]
+    };
+
+    const mallaDiv = document.getElementById("malla");
+    const progreso = JSON.parse(localStorage.getItem("mallaProgreso") || "{}");
+
+    function render() {
+      mallaDiv.innerHTML = "";
+      for (let semestre in data) {
+        const semDiv = document.createElement("div");
+        semDiv.className = "semester";
+        semDiv.innerHTML = `<h2>${semestre}</h2>`;
+        const cards = document.createElement("div");
+        cards.className = "cards";
+        data[semestre].forEach(ramo => {
+          const card = document.createElement("div");
+          card.className = "card";
+          if (progreso[ramo]) card.classList.add("done");
+          card.innerHTML = `
+            <div class="title">${ramo}</div>
+            <label>
+              <input type="checkbox" ${progreso[ramo] ? "checked" : ""} onchange="toggle('${ramo}')">
+              Aprobado
+            </label>
+          `;
+          cards.appendChild(card);
+        });
+        semDiv.appendChild(cards);
+        mallaDiv.appendChild(semDiv);
+      }
+    }
+
+    function toggle(ramo) {
+      progreso[ramo] = !progreso[ramo];
+      localStorage.setItem("mallaProgreso", JSON.stringify(progreso));
+      render();
+    }
+
+    function reset() {
+      if (confirm("¿Seguro que quieres borrar tu progreso?")) {
+        localStorage.removeItem("mallaProgreso");
+        location.reload();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
